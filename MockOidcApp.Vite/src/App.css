@@ -37,6 +37,12 @@
   padding: 2em;
 }
 
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 .read-the-docs {
   color: #888;
 }

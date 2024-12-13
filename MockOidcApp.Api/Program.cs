@@ -1,8 +1,13 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
 
 var app = builder.Build();
 
@@ -13,11 +18,30 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
+
+app.MapGet("/profile", (ClaimsPrincipal claimsPrincipal) =>
+{
+    return new {
+        IsAuthenticated = claimsPrincipal.Identity?.IsAuthenticated ?? false,
+        claimsPrincipal.Identity?.Name
+    };
+});
+app.MapGet("/login", async (HttpContext httpContext) => {
+    await httpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(new[] {
+        new Claim(ClaimsIdentity.DefaultNameClaimType, "Test User")
+    }, CookieAuthenticationDefaults.AuthenticationScheme)));
+    return Results.Ok();
+});
+app.MapGet("/logout", async (HttpContext httpContext) => {
+    await httpContext.SignOutAsync();
+    return Results.Ok();
+});
 
 app.MapGet("/weatherforecast", () =>
 {
