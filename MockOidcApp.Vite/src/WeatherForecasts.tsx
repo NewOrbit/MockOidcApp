@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import './App.css'
-import { getWeatherForecasts, getProfile } from './api'
+import { getWeatherForecasts } from './api'
+import { useMsal } from '@azure/msal-react';
 
 function WeatherForecasts() {
-  const profile = useQuery({ queryKey: ['profile'], queryFn: getProfile });
-  const weatherForecasts = useQuery({ queryKey: ['weatherForecasts'], queryFn: getWeatherForecasts, enabled: profile.data?.isAuthenticated });
+  const { instance } = useMsal();
+  const account = instance.getActiveAccount();
+  const weatherForecasts = useQuery({ queryKey: ['weatherForecasts'], queryFn: () => getWeatherForecasts(instance), enabled: account !== null });
 
-  if (profile.data?.isAuthenticated === false) {
+  if (account === null) {
     return <p>You are not authenticated.</p>;
   }
 

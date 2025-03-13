@@ -1,13 +1,12 @@
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using System.Security.Claims;
+using Microsoft.Identity.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
+builder.Services.AddAuthentication().AddMicrosoftIdentityWebApi(builder.Configuration).EnableTokenAcquisitionToCallDownstreamApi().AddInMemoryTokenCaches();
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -19,29 +18,21 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
+app.UseAuthorization();
 
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
 
-app.MapGet("/profile", (ClaimsPrincipal claimsPrincipal) =>
-{
-    return new {
-        IsAuthenticated = claimsPrincipal.Identity?.IsAuthenticated ?? false,
-        claimsPrincipal.Identity?.Name
-    };
-});
-app.MapGet("/login", async (HttpContext httpContext) => {
-    await httpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(new[] {
-        new Claim(ClaimsIdentity.DefaultNameClaimType, "Test User")
-    }, CookieAuthenticationDefaults.AuthenticationScheme)));
-    return Results.Ok();
-});
-app.MapGet("/logout", async (HttpContext httpContext) => {
-    await httpContext.SignOutAsync();
-    return Results.Ok();
-});
+app.MapGet("/settings", () => (new
+    {
+        Auth = new {
+            ClientId = app.Configuration["AzureAd:ClientId"],
+            Authority = "https://login.microsoftonline.com/" + app.Configuration["AzureAd:TenantId"],
+            Scopes = new [] { "api://" + app.Configuration["AzureAd:ClientId"] + "/access_as_user" }
+        }
+    }));
 
 app.MapGet("/weatherforecast", () =>
 {
@@ -55,7 +46,8 @@ app.MapGet("/weatherforecast", () =>
         .ToArray();
     return forecast;
 })
-.WithName("GetWeatherForecast");
+.WithName("GetWeatherForecast")
+.RequireAuthorization();
 
 app.Run();
 

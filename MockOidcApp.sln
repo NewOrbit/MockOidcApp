@@ -1,6 +1,6 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.12.35527.113 d17.12
+VisualStudioVersion = 17.12.35527.113
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MockOidcApp.AppHost", "MockOidcApp.AppHost\MockOidcApp.AppHost.csproj", "{5016A50D-9E03-4C2A-9047-6EEC39CA55E9}"
 EndProject

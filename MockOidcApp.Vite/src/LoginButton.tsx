@@ -1,37 +1,34 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import './App.css'
-import { getProfile, getLogin, getLogout } from './api'
+import { AuthenticatedTemplate, UnauthenticatedTemplate, useMsal } from '@azure/msal-react';
+import { getLoginRequest } from './authConfig';
 
 function LoginButton() {
-  const profile = useQuery({ queryKey: ['profile'], queryFn: getProfile });
-  const queryClient = useQueryClient();
-  const loginMutation = useMutation({
-    mutationFn: getLogin,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profile'] })
-    },
-  });
-  const logoutMutation = useMutation({
-    mutationFn: getLogout,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profile'] })
-    },
-  });
+  const { instance } = useMsal();
 
-  if (profile.data?.isAuthenticated) {
-    return <p>Hello {profile.data.name} - <button onClick={() => {
-      logoutMutation.mutate();
-    }}>Logout</button></p>;
-  }
+  const handleLogin = async () => {
+      instance
+          .loginRedirect({
+              ...(await getLoginRequest()),
+              prompt: 'create',
+          })
+          .catch((error) => console.log(error));
+  };
+  const handleLogout = () => {
+      instance.logoutRedirect();
+  };
+
+  const account = instance.getActiveAccount();
 
   return (
-    <button
-        onClick={() => {
-          loginMutation.mutate();
-        }}
-      >
-        Login
-      </button>
+    <>
+      <AuthenticatedTemplate>
+        <p data-testid="welcome-message">Hello {account?.name}</p>
+        <button data-testid="auth-button" onClick={handleLogout}>Logout</button>
+      </AuthenticatedTemplate>
+      <UnauthenticatedTemplate>
+        <button data-testid="auth-button" onClick={handleLogin}>Login</button>
+      </UnauthenticatedTemplate>
+    </>
   );
 }
 

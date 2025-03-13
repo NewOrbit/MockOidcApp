@@ -6,7 +6,7 @@ var api = builder.AddProject<Projects.MockOidcApp_Api>("api")
 builder.AddNpmApp("vite", "../MockOidcApp.Vite", "dev")
     .WithReference(api)
     .WithEnvironment("BROWSER", "none")
-    .WithHttpEndpoint(env: "VITE_PORT")
+    .WithHttpEndpoint(env: "VITE_PORT", port: 5100)
     .WithExternalHttpEndpoints()
     .PublishAsDockerFile();
 
