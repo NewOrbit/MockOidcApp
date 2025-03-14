@@ -13,6 +13,7 @@ import { Configuration } from '@azure/msal-browser';
         auth: {
             clientId: settings.auth.clientId,
             authority: settings.auth.authority,
+            knownAuthorities: [settings.auth.authority],
             redirectUri: window.location.origin,
             postLogoutRedirectUri: '/',
         },
