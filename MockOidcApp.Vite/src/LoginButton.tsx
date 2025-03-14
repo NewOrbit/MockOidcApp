@@ -12,11 +12,11 @@ function LoginButton() {
           })
           .catch((error) => console.log(error));
   };
+  const account = instance.getActiveAccount();
   const handleLogout = () => {
-      instance.logoutRedirect();
+    instance.logoutRedirect({ idTokenHint: account?.idToken });
   };
 
-  const account = instance.getActiveAccount();
 
   return (
     <>
