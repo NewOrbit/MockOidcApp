@@ -1,6 +1,6 @@
 # MockOIDCApp
 
-This is a demonstration app that accompanies [this](https://neworbit.co.uk/mock-entra/) blog post on the NewOrbit Blog. It is used to demonstrate how a mock OIDC service can be used to mock authentication in local development and testing.
+This is a demonstration app that accompanies [this](https://neworbit.co.uk/blog/post/mock-entra/) blog post on the NewOrbit Blog. It is used to demonstrate how a mock OIDC service can be used to mock authentication in local development and testing.
 
 ## Running the Demo
 
