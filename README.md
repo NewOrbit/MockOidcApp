@@ -1,7 +1,6 @@
 # MockOIDCApp
 
-This is a demonstration app that accompanies [this](https://neworbit.co.uk/blog/post/mock-entra/) blog post on the NewOrbit Blog. It is used to demonstrate how a mock OIDC service can be used to mock authentication in local development and testing.
-
+This is a demonstration app that accompanies [this](https://neworbit.co.uk/blog/post/unlocking-integration-testing-with-a-fake-oidc-identity-service/?utm_source=GitHub&utm_medium=GitHubRepo&utm_campaign=MockOIDCIntegrationTests&utm_id=GeneralMarketing&utm_content=RepoReadme) blog post on the NewOrbit Blog. It is used to demonstrate how a mock OIDC service can be used to mock authentication in local development and testing.
 ## Running the Demo
 
 The demo is written in C# and Typescript. To run the system:
